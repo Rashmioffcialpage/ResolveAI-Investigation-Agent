@@ -1,6 +1,7 @@
 """Generate a proposal from evidence; never execute model instructions."""
 
 import json
+import os
 from pathlib import Path
 
 import httpx
@@ -31,8 +32,8 @@ def parse_proposal(text: str | None) -> Proposal:
 
 def generate_proposal(evidence: list[dict]) -> tuple[Proposal, dict]:
     settings = dotenv_values(ROOT / ".env")
-    key = settings.get("GEMINI_API_KEY")
-    model = settings.get("GEMINI_MODEL")
+    key = os.environ.get("GEMINI_API_KEY", settings.get("GEMINI_API_KEY"))
+    model = os.environ.get("GEMINI_MODEL", settings.get("GEMINI_MODEL"))
 
     if not key or not model:
         raise ProposalGenerationError("Gemini configuration is missing.")
