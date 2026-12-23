@@ -1,0 +1,113 @@
+# ResolveAI — Technical Support Investigation Agent
+
+Investigate a synthetic webhook failure using incident logs, an OpenAPI
+contract, and reproducible simulator requests. Generate a repair proposal
+with Gemini, validate its boundaries, and test it before reporting success.
+
+## Current capabilities
+
+- React/TypeScript investigation dashboard.
+- FastAPI investigation endpoints.
+- Deterministic baseline and optional Gemini-assisted diagnosis.
+- Structured proposals validated with Pydantic.
+- Field renaming without changing the original values.
+- Simulator verification and escalation when a repair cannot be verified.
+- Evidence records, execution history, and reported token usage.
+- Offline tests and GitHub Actions checks.
+
+## Example workflow
+
+The incident payload contains `orderId`, while the customer simulator
+requires `order_id`.
+
+ResolveAI reads the logs, inspects the contract, and reproduces HTTP 422.
+In Gemini mode, the model proposes a field rename. Application code
+validates the proposal and constructs the candidate payload. The simulator
+must accept it and return matching values before the investigation is
+marked `verified_in_simulator`.
+
+No production change is applied.
+
+## Local setup
+
+Requires Python 3.12 and Node.js 24.
+
+From the repository root:
+
+    python3.12 -m venv .venv
+    ./.venv/bin/python -m pip install -r requirements.txt
+    npm --prefix apps/web ci
+
+### Terminal 1 — API
+
+    ./.venv/bin/python -m uvicorn services.api.app.main:app --host 127.0.0.1 --port 8030
+
+Leave this terminal running.
+
+### Terminal 2 — Frontend
+
+    cd apps/web
+    npm run dev
+
+Open http://127.0.0.1:5174.
+API documentation: http://127.0.0.1:8030/docs.
+
+The Vite development server proxies `/api` requests to FastAPI.
+The frontend production build alone does not configure a deployment proxy.
+
+## Optional Gemini configuration
+
+From the repository root:
+
+    ./.venv/bin/python scripts/configure_gemini.py
+
+Enter your API key privately and an accessible model ID.
+The demonstrated model is `gemini-3.5-flash-lite`; availability and quotas
+depend on the provider and account.
+
+The key is stored in the ignored root `.env`, never in frontend code.
+Do not commit that file.
+
+Choose Gemini in the dashboard to make a live investigation request.
+This sends synthetic evidence to Google and consumes API quota.
+
+The dashboard defaults to deterministic mode. The API exposes separate
+endpoints; `RESOLVEAI_MODE` is not currently an API enable/disable gate.
+
+## Endpoints
+
+- `GET /health`
+- `POST /investigations` — deterministic baseline
+- `POST /investigations/ai` — Gemini-assisted proposal
+
+Both investigation endpoints accept:
+
+    {"customer_id": "demo-logistics"}
+
+## Checks
+
+From the repository root:
+
+    ./.venv/bin/python -m pytest -q
+    npm --prefix apps/web run build
+
+Model responses are mocked in automated tests. CI needs no Gemini key
+and makes no live generation requests.
+
+## Scope and limitations
+
+This is an early local prototype using one synthetic incident and a fixed,
+in-process customer simulator.
+
+The supported repair is a single top-level field rename. This is not a
+general-purpose code repair or autonomous deployment system.
+
+Simulator success does not establish production correctness. Model
+explanations require human judgment.
+
+Authentication, production tenant isolation, durable history, approvals
+for external actions, documentation retrieval, broader scenario
+evaluations, and container deployment are not implemented yet.
+
+The local demo must not be exposed publicly as-is. Reported token usage
+is not complete billing or dollar-cost accounting.
