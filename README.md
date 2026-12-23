@@ -229,3 +229,13 @@ browser interaction testing.
 
 This remains a local, unauthenticated demo using synthetic incidents.
 Approval authorizes exporting a proposal; it does not deploy a fix.
+
+## Screenshots
+
+### Gemini investigation and verification
+
+![Gemini investigation with explanation and tool results](docs/images/investigation.png)
+
+### Human approval for proposal export
+
+![Recorded approval to export a proposal without applying a production change](docs/images/approved_export.png)
