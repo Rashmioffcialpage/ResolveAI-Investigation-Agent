@@ -163,3 +163,69 @@ Additional endpoints:
 - `GET /history`
 - `GET /history/{investigation_id}`
 - `POST /history/{investigation_id}/approve-export`
+
+## Run with Docker
+
+Requires Docker Desktop with its engine running.
+
+### Deterministic demo
+
+No Gemini key is required:
+
+```bash
+docker compose -p resolveai-demo -f compose.yaml up -d --build --wait
+```
+
+Open http://localhost:5175. Select Deterministic mode and investigate
+the synthetic delivery incident.
+
+### Gemini investigations
+
+Configure your local `.env` first:
+
+```bash
+python scripts/configure_gemini.py
+```
+
+Then start with the Gemini override:
+
+```bash
+docker compose -p resolveai-demo   -f compose.yaml -f compose.gemini.yaml   up -d --build --wait
+```
+
+Select Gemini in the interface. Investigations send synthetic evidence
+to Gemini and consume API quota. Credentials are supplied to the API
+container at runtime; `.env` is excluded from Docker builds and Git.
+
+### Persistent history
+
+SQLite history and approved exports are stored in the
+`investigation-data` named volume. They survive container replacement.
+Docker history is separate from the local Python application's history.
+
+Stop the stack while preserving its data:
+
+```bash
+docker compose -p resolveai-demo -f compose.yaml down
+```
+
+Adding `--volumes` deletes the stack's saved data.
+
+### Integration check
+
+With the stack running:
+
+```bash
+python scripts/smoke_stack.py
+```
+
+The check verifies frontend HTML, API proxying, a deterministic
+investigation, saved evidence, and repeatable approved exports.
+It saves one synthetic investigation and makes no Gemini requests.
+
+The Docker integration GitHub Actions workflow builds and checks the
+stack without Gemini credentials. The HTML check does not replace
+browser interaction testing.
+
+This remains a local, unauthenticated demo using synthetic incidents.
+Approval authorizes exporting a proposal; it does not deploy a fix.
