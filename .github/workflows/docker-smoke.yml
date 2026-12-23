@@ -1,0 +1,40 @@
+name: Docker integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and start deterministic stack
+        run: docker compose -p resolveai-demo -f compose.yaml up -d --build --wait
+
+      - name: Check investigation workflow
+        run: python scripts/smoke_stack.py
+
+      - name: Show container status
+        if: always()
+        run: docker compose -p resolveai-demo -f compose.yaml ps -a
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose -p resolveai-demo -f compose.yaml logs --no-color --tail=100
+
+      - name: Stop stack
+        if: always()
+        run: docker compose -p resolveai-demo -f compose.yaml down
