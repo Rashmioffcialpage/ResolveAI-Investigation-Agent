@@ -105,9 +105,10 @@ general-purpose code repair or autonomous deployment system.
 Simulator success does not establish production correctness. Model
 explanations require human judgment.
 
-Authentication, production tenant isolation, durable history, approvals
-for external actions, documentation retrieval, broader scenario
-evaluations, and container deployment are not implemented yet.
+Authentication, production tenant isolation, approvals for external
+system changes, documentation retrieval, and container deployment
+are not implemented yet. Scenario evaluation covers five synthetic
+development cases.
 
 The local demo must not be exposed publicly as-is. Reported token usage
 is not complete billing or dollar-cost accounting.
@@ -137,3 +138,28 @@ does not establish explanation quality, general diagnostic accuracy,
 prompt-injection robustness, or production reliability.
 
 CI runs only the deterministic evaluation and offline tests.
+
+## Saved history and approved exports
+
+Investigations are stored locally in `storage/resolveai.sqlite3`.
+Reopening a saved result reads the stored evidence without calling Gemini.
+
+Verified investigations can be exported after explicit confirmation and
+entry of a reviewer label. The saved approval snapshot includes the
+investigation ID, approval time, reviewer label, proposed payload, and
+supporting evidence.
+
+Repeated approval returns the original export snapshot. Escalated
+investigations cannot be exported through this approval workflow.
+
+Approval authorizes exporting a proposal only. No production repair is
+applied. Reviewer labels are self-reported and are not authenticated.
+
+History and approvals are local SQLite records, not a tamper-proof audit
+system. Keep this unauthenticated demo bound to localhost.
+
+Additional endpoints:
+
+- `GET /history`
+- `GET /history/{investigation_id}`
+- `POST /history/{investigation_id}/approve-export`

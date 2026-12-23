@@ -1,7 +1,10 @@
 import { useState } from "react";
 import "./App.css";
+import ExportApproval from "./ExportApproval";
+import HistoryPanel from "./HistoryPanel";
 
-type Investigation = {
+export type Investigation = {
+  investigation_id?: string;
   customer_id: string;
   status: "verified_in_simulator" | "escalated";
   summary: string;
@@ -193,6 +196,14 @@ export default function App() {
                 </p>
               </div>
 
+              {result.status === "verified_in_simulator" &&
+                result.investigation_id && (
+                  <ExportApproval
+                    key={result.investigation_id}
+                    investigationId={result.investigation_id}
+                  />
+                )}
+
               {result.proposed_payload && (
                 <div className="panel">
                   <p className="eyebrow">Proposed request body</p>
@@ -215,6 +226,15 @@ export default function App() {
           )}
         </section>
       </div>
+
+      <HistoryPanel
+        refreshKey={result?.investigation_id}
+        onOpen={(saved, savedMode) => {
+          setResult(saved);
+          setMode(savedMode);
+          setError("");
+        }}
+      />
 
       <footer>
         Synthetic data · Deterministic investigation · No customer systems modified

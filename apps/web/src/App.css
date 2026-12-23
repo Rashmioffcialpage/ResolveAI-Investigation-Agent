@@ -81,3 +81,29 @@ footer { padding: 40px 0; color: #64747e; font-size: 12px; }
   outline: 3px solid #268579;
   outline-offset: 3px;
 }
+
+.history-panel { margin-top: 28px; }
+.history-refresh { width: auto; }
+.history-row { border-top: 1px solid #d9ded8; padding: 24px 0; }
+.history-row:first-of-type { margin-top: 24px; }
+.history-row button { width: auto; }
+
+.results label { display: block; margin: 16px 0 8px; }
+.results input[type="text"],
+.results input:not([type]) {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #bccbc1;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #192d3b;
+  font: inherit;
+}
+.results .approval-check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  line-height: 1.6;
+  margin: 20px 0;
+}
+.approval-check input { margin-top: 6px; }
