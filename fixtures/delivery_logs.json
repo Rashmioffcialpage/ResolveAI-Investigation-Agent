@@ -1,0 +1,15 @@
+[
+  {
+    "event_id": "evt-001",
+    "customer_id": "demo-logistics",
+    "timestamp": "2026-12-23T10:00:00Z",
+    "method": "POST",
+    "path": "/webhooks/delivery",
+    "request_body": {
+      "orderId": "ORD-1001",
+      "status": "delivered"
+    },
+    "response_status": 422,
+    "note": "Synthetic incident record for local development."
+  }
+]

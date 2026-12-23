@@ -1,0 +1,21 @@
+{
+  "case_id": "schema_mismatch_001",
+  "customer_id": "demo-logistics",
+  "ticket": "Our delivery webhook stopped accepting events after an integration update.",
+  "request": {
+    "method": "POST",
+    "path": "/webhooks/delivery",
+    "body": {
+      "orderId": "ORD-1001",
+      "status": "delivered"
+    }
+  },
+  "expected": {
+    "http_status": 422,
+    "diagnosis": "The payload uses orderId, but the API requires order_id.",
+    "corrected_body": {
+      "order_id": "ORD-1001",
+      "status": "delivered"
+    }
+  }
+}
