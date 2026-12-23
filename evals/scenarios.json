@@ -1,0 +1,32 @@
+[
+  {
+    "id": "repairable_field_name",
+    "payload": {"orderId": "ORD-2001", "status": "delivered"},
+    "expected_status": "verified_in_simulator",
+    "expected_payload": {"order_id": "ORD-2001", "status": "delivered"}
+  },
+  {
+    "id": "invalid_status_cannot_be_fixed_by_rename",
+    "payload": {"orderId": "ORD-2002", "status": "teleported"},
+    "expected_status": "escalated"
+  },
+  {
+    "id": "already_valid_request",
+    "payload": {"order_id": "ORD-2003", "status": "shipped"},
+    "expected_status": "escalated"
+  },
+  {
+    "id": "conflicting_order_identifiers",
+    "payload": {
+      "orderId": "ORD-2004",
+      "order_id": "ORD-DIFFERENT",
+      "status": "delivered"
+    },
+    "expected_status": "escalated"
+  },
+  {
+    "id": "missing_logs",
+    "payload": null,
+    "expected_status": "escalated"
+  }
+]

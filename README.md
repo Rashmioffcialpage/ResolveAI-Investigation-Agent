@@ -111,3 +111,29 @@ evaluations, and container deployment are not implemented yet.
 
 The local demo must not be exposed publicly as-is. Reported token usage
 is not complete billing or dollar-cost accounting.
+
+## Scenario evaluation
+
+Run the offline baseline:
+
+    ./.venv/bin/python evals/evaluate.py --mode deterministic
+
+Optional live Gemini evaluation consumes API quota:
+
+    ./.venv/bin/python evals/evaluate.py --mode gemini
+
+Reports are saved under the ignored `storage/evaluations/` directory.
+
+On December 23, 2026, both modes passed all five synthetic development
+cases: repairable field name, invalid status, already-valid request,
+conflicting order identifiers, and missing logs.
+
+Checks cover expected outcomes, the corrected payload where applicable,
+the successful verification trajectory, and independent simulator replay.
+Provider failures remain failures on a case that requires a verified repair.
+
+These are development cases, not a held-out benchmark. The evaluation
+does not establish explanation quality, general diagnostic accuracy,
+prompt-injection robustness, or production reliability.
+
+CI runs only the deterministic evaluation and offline tests.
